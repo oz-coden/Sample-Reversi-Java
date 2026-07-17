@@ -36,7 +36,7 @@ jobs:
       - name: Compile and Create JarコンパイルとJarファイルの作成
         run: |
           mkdir -p out
-          javac -d out src/com/github/oz_coden/reversi-game-sample/*.java
+          javac -d out src/com/github/oz_coden/reversi_game_sample/*.java
           
           echo "Manifest-Version: 1.0" > MANIFEST.MF
           echo "Main-Class: com.github.oz_coden.reversi_game_sample.ReversiGame" >> MANIFEST.MF
