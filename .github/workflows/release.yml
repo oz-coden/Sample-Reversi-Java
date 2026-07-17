@@ -1,0 +1,65 @@
+name: Build and Release JAR
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version'
+        required: true
+        default: 'v1.0.0'
+      changelog_en:
+        description: 'Changelog in English'
+        required: false
+        default: '- Fix Bug'
+      changelog_jp:
+        description: 'Changelog in Japanese'
+        required: false
+        default: '- バグを修正'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Get Repository Code
+        uses: actions/checkout@v4
+
+      - name: Setup Java Environment
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'corretto'
+
+      - name: Compile and Create JarコンパイルとJarファイルの作成
+        run: |
+          mkdir -p out
+          javac -d out src/com/github/oz_coden/reversi-game-sample/*.java
+          
+          echo "Manifest-Version: 1.0" > MANIFEST.MF
+          echo "Main-Class: com.github.oz_coden.reversi_game_sample.ReversiGame" >> MANIFEST.MF
+          
+          jar cvfm JavaSimpleReversi.jar MANIFEST.MF -C out .
+
+      - name: Generate Release Notes
+        run: |
+          echo "${{ github.event.inputs.version_tag }} is here!" > release_body.txt
+          echo "" >> release_body.txt
+          echo "## Changelog" >> release_body.txt
+          echo "${{ github.event.inputs.changelog_en }}" | sed 's/\\n/\n/g' >> release_body.txt
+          echo "" >> release_body.txt
+          echo "-----" >> release_body.txt
+          echo "" >> release_body.txt
+          echo "${{ github.event.inputs.version_tag }} が登場！" >> release_body.txt
+          echo "## 変更履歴" >> release_body.txt
+          echo "${{ github.event.inputs.changelog_jp }}" | sed 's/\\n/\n/g' >> release_body.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.version }}
+          name: Release ${{ github.event.inputs.version }}
+          body_path: release_body.txt
+          files: JavaSimpleReversi.jar
