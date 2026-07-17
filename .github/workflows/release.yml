@@ -45,14 +45,14 @@ jobs:
 
       - name: Generate Release Notes
         run: |
-          echo "${{ github.event.inputs.version_tag }} is here!" > release_body.txt
+          echo "${{ github.event.inputs.version }} is here!" > release_body.txt
           echo "" >> release_body.txt
           echo "## Changelog" >> release_body.txt
           echo "${{ github.event.inputs.changelog_en }}" | sed 's/\\n/\n/g' >> release_body.txt
           echo "" >> release_body.txt
           echo "-----" >> release_body.txt
           echo "" >> release_body.txt
-          echo "${{ github.event.inputs.version_tag }} が登場！" >> release_body.txt
+          echo "${{ github.event.inputs.version }} が登場！" >> release_body.txt
           echo "## 変更履歴" >> release_body.txt
           echo "${{ github.event.inputs.changelog_jp }}" | sed 's/\\n/\n/g' >> release_body.txt
 
