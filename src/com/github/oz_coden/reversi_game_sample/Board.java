@@ -2,7 +2,7 @@ package com.github.oz_coden.reversi_game_sample;
 
 public class Board {
     public static final int BOARD_SIZE = 8;
-    private CellType[][] gameGrid = new CellType[BOARD_SIZE][BOARD_SIZE];
+    private final CellType[][] gameGrid = new CellType[BOARD_SIZE][BOARD_SIZE];
 
     private final int[][] DIRS = {
             {-1, -1}, {-1, 0}, {-1, 1},
