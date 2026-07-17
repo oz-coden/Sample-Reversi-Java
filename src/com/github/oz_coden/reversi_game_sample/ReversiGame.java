@@ -4,12 +4,12 @@ import javax.swing.*;
 import java.awt.*;
 
 public class ReversiGame extends JFrame {
-    private Board board;
+    private final Board board;
     private CellType currentPlayer;
 
-    private JLabel turnLabel;
-    private JLabel scoreLabel;
-    private CellPanel[][] cells;
+    private final JLabel turnLabel;
+    private final JLabel scoreLabel;
+    private final CellPanel[][] cells;
 
     public ReversiGame() {
         setTitle("Reversi Game With Java");
