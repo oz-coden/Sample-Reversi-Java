@@ -69,16 +69,15 @@ public class ReversiGame extends JFrame {
     }
 
     private void checkTurnSkipOrEnd() {
-        if (!board.hasValidMove(currentPlayer)) {
-            CellType opponent = currentPlayer.getOpponent();
-            if (!board.hasValidMove(opponent)) {
-                endGame();
-            } else {
-                String playerStr = (currentPlayer == CellType.BLACK) ? "Black" : "White";
-                JOptionPane.showMessageDialog(this, playerStr + " has nowhere to place the piece, so they pass.");
-                currentPlayer = opponent;
-                updateUIState();
-            }
+        if (board.hasValidMove(currentPlayer)) { return; }
+        CellType opponent = currentPlayer.getOpponent();
+        if (!board.hasValidMove(opponent)) {
+            endGame();
+        } else {
+            String playerStr = (currentPlayer == CellType.BLACK) ? "Black" : "White";
+            JOptionPane.showMessageDialog(this, playerStr + " has nowhere to place the piece, so they pass.");
+            currentPlayer = opponent;
+            updateUIState();
         }
     }
 
