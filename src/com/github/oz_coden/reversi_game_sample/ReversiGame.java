@@ -111,9 +111,7 @@ public class ReversiGame extends JFrame {
         startGame();
     }
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            new ReversiGame().setVisible(true);
-        });
+    static void main() {
+        SwingUtilities.invokeLater(() -> new ReversiGame().setVisible(true));
     }
 }
