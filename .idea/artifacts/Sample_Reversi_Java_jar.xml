@@ -1,0 +1,8 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="Sample-Reversi-Java:jar">
+    <output-path>$PROJECT_DIR$/out/artifacts/Sample_Reversi_Java_jar</output-path>
+    <root id="archive" name="Sample-Reversi-Java.jar">
+      <element id="module-output" name="Sample-Reversi-Java" />
+    </root>
+  </artifact>
+</component>
