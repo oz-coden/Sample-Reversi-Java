@@ -19,6 +19,15 @@ public final class MatchTest {
         check(match.cellAt(3, 3) == CellType.BLACK, "captured disc flipped");
         check(match.count(CellType.BLACK) == 4 && match.count(CellType.WHITE) == 1, "move counts");
 
+        // Black's second move captures to the left and diagonally down-left.
+        check(match.play(2, 4) == Match.TurnResult.NEXT, "white sets up a two-direction capture");
+        check(match.cellAt(2, 4) == CellType.WHITE && match.cellAt(3, 4) == CellType.WHITE,
+                "both capture targets are white before the move");
+        check(match.play(2, 5) == Match.TurnResult.NEXT, "two-direction move is legal");
+        check(match.cellAt(2, 4) == CellType.BLACK, "horizontal capture flipped");
+        check(match.cellAt(3, 4) == CellType.BLACK, "diagonal capture flipped");
+        check(match.cellAt(4, 4) == CellType.WHITE, "uncaptured white disc stays white");
+
         int passes = 0;
         for (int seed = 0; seed < 32; seed++) {
             match.reset();
