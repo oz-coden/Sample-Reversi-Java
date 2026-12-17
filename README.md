@@ -66,6 +66,23 @@ Java言語を用いてGUIアプリケーションを作成するための予行�
 
 このプロジェクトをビルドするか、Releasesからダウンロードしてください。
 
+## ソース構成
+
+- `Board`: 盤面と合法手・反転の判定
+- `Match`: 手番、パス、終局、初期化
+- `ReversiGame` / `CellPanel`: Swing画面と操作の表示
+
+依存ライブラリなしでビルドできます（リリースとCIはJDK 25）。以下は Bash の例です。
+
+```bash
+mkdir -p out test-out
+javac -d out src/com/github/oz_coden/reversi_game_sample/*.java
+javac -cp out -d test-out test/MatchTest.java
+java -cp out:test-out com.github.oz_coden.reversi_game_sample.MatchTest
+jar cfm JavaSimpleReversi.jar src/META-INF/MANIFEST.MF -C out .
+java -jar JavaSimpleReversi.jar
+```
+
 ## ライセンス
 
 This project is released under the MIT License.
