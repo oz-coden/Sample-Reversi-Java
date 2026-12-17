@@ -4,8 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 
 public class ReversiGame extends JFrame {
-    private final Board board;
-    private CellType currentPlayer;
+    private final Match match = new Match();
 
     private final JLabel turnLabel;
     private final JLabel scoreLabel;
@@ -16,7 +15,6 @@ public class ReversiGame extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
 
-        board = new Board();
         cells = new CellPanel[Board.BOARD_SIZE][Board.BOARD_SIZE];
 
         JPanel statusPanel = new JPanel(new GridLayout(1, 2));
@@ -53,53 +51,43 @@ public class ReversiGame extends JFrame {
     }
 
     private void startGame() {
-        board.init();
-        currentPlayer = CellType.BLACK;
+        match.reset();
         updateUIState();
     }
 
     private void handleClick(int row, int col) {
-        if (!board.canPlace(row, col, currentPlayer)) return;
+        Match.TurnResult result = match.play(row, col);
+        if (result == Match.TurnResult.ILLEGAL) return;
 
-        board.placeAndFlip(row, col, currentPlayer);
-        currentPlayer = currentPlayer.getOpponent();
         updateUIState();
-
-        checkTurnSkipOrEnd();
-    }
-
-    private void checkTurnSkipOrEnd() {
-        if (board.hasValidMove(currentPlayer)) { return; }
-        CellType opponent = currentPlayer.getOpponent();
-        if (!board.hasValidMove(opponent)) {
+        if (result == Match.TurnResult.FINISHED) {
             endGame();
-        } else {
-            String playerStr = (currentPlayer == CellType.BLACK) ? "Black" : "White";
-            JOptionPane.showMessageDialog(this, playerStr + " has nowhere to place the piece, so they pass.");
-            currentPlayer = opponent;
-            updateUIState();
+        } else if (result == Match.TurnResult.PASS) {
+            String passed = match.currentPlayer() == CellType.BLACK ? "White" : "Black";
+            JOptionPane.showMessageDialog(this, passed + " has nowhere to place the piece, so they pass.");
         }
     }
 
     private void updateUIState() {
-        int blackCount = board.count(CellType.BLACK);
-        int whiteCount = board.count(CellType.WHITE);
+        CellType currentPlayer = match.currentPlayer();
+        int blackCount = match.count(CellType.BLACK);
+        int whiteCount = match.count(CellType.WHITE);
 
         for (int i = 0; i < Board.BOARD_SIZE; i++) {
             for (int j = 0; j < Board.BOARD_SIZE; j++) {
-                cells[i][j].setState(board.getCell(i, j));
-                boolean highlight = (board.getCell(i, j) == CellType.EMPTY && board.canPlace(i, j, currentPlayer));
+                cells[i][j].setState(match.cellAt(i, j));
+                boolean highlight = (match.canPlay(i, j));
                 cells[i][j].setHighlight(highlight, currentPlayer);
             }
         }
 
-        turnLabel.setText("Current Turn: " + (currentPlayer == CellType.BLACK ? "⚫ Black" : "⚪ White"));
+        turnLabel.setText(match.isFinished() ? "Finished!" : "Current Turn: " + (currentPlayer == CellType.BLACK ? "⚫ Black" : "⚪ White"));
         scoreLabel.setText("⚫ Black: " + blackCount + "   ⚪ White: " + whiteCount);
     }
 
     private void endGame() {
-        int blackCount = board.count(CellType.BLACK);
-        int whiteCount = board.count(CellType.WHITE);
+        int blackCount = match.count(CellType.BLACK);
+        int whiteCount = match.count(CellType.WHITE);
 
         String message = "Finished!\nBlack: " + blackCount + "  White: " + whiteCount + "\n";
         if (blackCount > whiteCount) message += "Black Wins!";
@@ -110,7 +98,7 @@ public class ReversiGame extends JFrame {
         startGame();
     }
 
-    static void main() {
+    public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new ReversiGame().setVisible(true));
     }
 }

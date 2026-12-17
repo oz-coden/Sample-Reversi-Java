@@ -1,10 +1,10 @@
 package com.github.oz_coden.reversi_game_sample;
 
-public class Board {
+public final class Board {
     public static final int BOARD_SIZE = 8;
     private final CellType[][] gameGrid = new CellType[BOARD_SIZE][BOARD_SIZE];
 
-    private final int[][] DIRS = {
+    private static final int[][] DIRS = {
             {-1, -1}, {-1, 0}, {-1, 1},
             {0, -1},           {0, 1},
             {1, -1},  {1, 0},  {1, 1}
@@ -41,71 +41,58 @@ public class Board {
         return count;
     }
 
-    public boolean canPlace(int x, int y, CellType cell) {
-        if (gameGrid[x][y] != CellType.EMPTY) { return false; }
-
-        CellType opponent = cell.getOpponent();
-
-        for (int[] dir : DIRS) {
-            int rx = x + dir[0];
-            int ry = y + dir[1];
-            boolean hasOpponentBetween = false;
-
-            while (rx >= 0 && rx < BOARD_SIZE && ry >= 0 && ry < BOARD_SIZE) {
-                if (gameGrid[rx][ry] == opponent) {
-                    hasOpponentBetween = true;
-                } else if (gameGrid[rx][ry] == cell) {
-                    if (hasOpponentBetween) return true;
-                    else break;
-                } else {
-                    break;
-                }
-                rx += dir[0];
-                ry += dir[1];
-            }
-        }
-        return false;
+    public boolean canPlace(int row, int col, CellType player) {
+        return !captures(row, col, player).isEmpty();
     }
 
-    public void placeAndFlip(int x, int y, CellType cell) {
-        gameGrid[x][y] = cell;
-        CellType opponent = cell.getOpponent();
-
-        for (int[] dir : DIRS) {
-            int rx = x + dir[0];
-            int ry = y + dir[1];
-            boolean hasOpponentBetween = false;
-
-            while (rx >= 0 && rx < BOARD_SIZE && ry >= 0 && ry < BOARD_SIZE) {
-                if (gameGrid[rx][ry] == opponent) {
-                    hasOpponentBetween = true;
-                } else if (gameGrid[rx][ry] == cell) {
-                    if (hasOpponentBetween) {
-                        int flipR = x + dir[0];
-                        int flipC = y + dir[1];
-                        while (flipR != rx || flipC != ry) {
-                            gameGrid[flipR][flipC] = cell;
-                            flipR += dir[0];
-                            flipC += dir[1];
-                        }
-                    }
-                    break;
-                } else {
-                    break;
-                }
-
-                rx += dir[0];
-                ry += dir[1];
-            }
+    public void placeAndFlip(int row, int col, CellType player) {
+        var flips = captures(row, col, player);
+        if (flips.isEmpty()) {
+            throw new IllegalArgumentException("Illegal move");
+        }
+        gameGrid[row][col] = player;
+        for (Square square : flips) {
+            gameGrid[square.row()][square.col()] = player;
         }
     }
 
     public boolean hasValidMove(CellType player) {
-        for (int i = 0; i < BOARD_SIZE; i++) {
-            for (int j = 0; j < BOARD_SIZE; j++) {
-                if (canPlace(i, j, player)) { return true; }
+        for (int row = 0; row < BOARD_SIZE; row++) {
+            for (int col = 0; col < BOARD_SIZE; col++) {
+                if (canPlace(row, col, player)) return true;
             }
         }
         return false;
     }
+
+    private java.util.List<Square> captures(int row, int col, CellType player) {
+        if ((player != CellType.BLACK && player != CellType.WHITE)
+                || !inside(row, col) || gameGrid[row][col] != CellType.EMPTY) {
+            return java.util.List.of();
+        }
+
+        var flips = new java.util.ArrayList<Square>();
+        for (int[] direction : DIRS) {
+            int dr = direction[0];
+            int dc = direction[1];
+            int r = row + dr;
+            int c = col + dc;
+            while (inside(r, c) && gameGrid[r][c] == player.getOpponent()) {
+                r += dr;
+                c += dc;
+            }
+            if (inside(r, c) && gameGrid[r][c] == player) {
+                for (int fr = row + dr, fc = col + dc; fr != r || fc != c; fr += dr, fc += dc) {
+                    flips.add(new Square(fr, fc));
+                }
+            }
+        }
+        return flips;
+    }
+
+    private static boolean inside(int row, int col) {
+        return row >= 0 && row < BOARD_SIZE && col >= 0 && col < BOARD_SIZE;
+    }
+
+    private record Square(int row, int col) {}
 }
